@@ -2,22 +2,31 @@ import { setTimeout } from "node:timers/promises"
 
 async function change() {
   await setTimeout(100)
-  throw new Error("errorplugin error")
+  throw new Error("errorasync")
 }
 
-function errorplugin() {
+function errorpluginasync() {
   return {
-    name: "errorplugin",
-    configureServer(server) {
-      server.watcher.add("./watcher")
-      server.watcher.on("change", change)
+    name: "errorpluginasync",
+    handleHotUpdate: async () => {
+      await change()
+    }
+  }
+}
+
+function errorpluginsync() {
+  return {
+    name: "errorpluginsync",
+    handleHotUpdate: () => {
+      throw new Error("errorsync")
     }
   }
 }
 
 export default {
   plugins: [
-    errorplugin()
+    errorpluginsync(),
+    errorpluginasync(),
   ]
 }
 
